@@ -1,1 +1,38 @@
 
+name: VPNCLIENTPRO3 Sing-box Auto Update
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Convert subscriptions
+        run: python converter.py
+
+      - name: Validate JSON
+        run: python -m json.tool singbox.json > /dev/null
+
+      - name: Commit generated config
+        run: |
+          git config user.name "VPNCLIENTPRO3 Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add singbox.json
+          git diff --cached --quiet || git commit -m "Update Sing-box subscription"
+          git push
+
