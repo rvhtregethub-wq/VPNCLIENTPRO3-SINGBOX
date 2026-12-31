@@ -15,15 +15,6 @@
         "tag": "direct-dns"
       }
     ],
-    "rules": [
-      {
-        "action": "route",
-        "rule_set": [
-          "geosite-ir"
-        ],
-        "server": "direct-dns"
-      }
-    ],
     "final": "proxy-dns",
     "strategy": "prefer_ipv4"
   },
