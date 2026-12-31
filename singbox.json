@@ -118,6 +118,10 @@
           "enabled": true,
           "public_key": "VWvCT973Kwpyvyv1Lt0OvobOQOl6I3QAPRHx4xheSis",
           "short_id": "9aedd2b94769"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -163,6 +167,10 @@
           "enabled": true,
           "public_key": "dnnN66V_xqEbGoG5P8E_Zqk3TaZt2lM4SI9N7Ana7FA",
           "short_id": "d9a2600fdecd7be2"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
         }
       }
     },
@@ -241,6 +249,10 @@
           "enabled": true,
           "public_key": "XU7da9vkBex4TUPo1d-ctFY_N6zouBiCRnbnUK82i3Q",
           "short_id": "fee1f986a72444db"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -275,6 +287,10 @@
           "enabled": true,
           "public_key": "TDYUzMjtAUkbHkTYQr2hBZ9CBrf2hRhRmkC1mDNlWQg",
           "short_id": "e6ca1c6d68a99ce6"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
         }
       }
     },
@@ -293,6 +309,10 @@
           "enabled": true,
           "public_key": "tXT4qv4t7mKzWav_8e7eQdw9qhvoePARvGtvwDiiux4",
           "short_id": "99b8d353e73e0b27"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -337,6 +357,10 @@
           "enabled": true,
           "public_key": "0i_3nil6CswXhfaGCDcvTnpazWsXt6g3odPoMnIbcRs",
           "short_id": "963e48fffa28d49f"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       },
       "transport": {
@@ -359,6 +383,10 @@
           "enabled": true,
           "public_key": "Ah92GPz7DePQhzVy1wMpB2i7I-ONOHmFI8tmgs9Bvzw",
           "short_id": "4ed692757445e6ab"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -376,6 +404,10 @@
           "enabled": true,
           "public_key": "Ju_5v-rynUwHXyMxi6hW_mYtS6VhKVKXIS_hETsVVE4",
           "short_id": "1a90ff47cb2e6d08"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       },
       "transport": {
@@ -422,6 +454,10 @@
           "enabled": true,
           "public_key": "AeXSoF7BJ5RmBfZ7VMvR1RbjFMDTR4cflSTTEiis5WM",
           "short_id": "0487227ce0c90d69"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -459,6 +495,10 @@
           "enabled": true,
           "public_key": "Vihf0PrVFBwFQKhh5j25gjHFrU9OPjJAuvVcxPSmZ3E",
           "short_id": "a8f46df4"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -493,6 +533,10 @@
           "enabled": true,
           "public_key": "JU4raPtQVSMnDE7qcak9XI4Eo4DHOfqtT8Gef43uQV8",
           "short_id": "b79e34c67850ba15"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -626,6 +670,10 @@
           "enabled": true,
           "public_key": "VipZwLaadvfQx9wOY2H7YdTInaxy51QW56Bmfe2KQ24",
           "short_id": "946d06b6b1377d54"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -951,6 +999,10 @@
           "enabled": true,
           "public_key": "RNizoSeyTZa_4I0s2AxO651rITsFVK9BoAA9fvOorXA",
           "short_id": "5643afdd2793a08c"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -1471,6 +1523,10 @@
           "enabled": true,
           "public_key": "0D-2QEVYRsETU6kMLm5O89Y01P8hiXqCaaOGxvzyeD4",
           "short_id": "75f8e8aa8cebf3d9"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -1593,6 +1649,10 @@
           "enabled": true,
           "public_key": "nR5wnQRneBv-NV-NlHhbpbHFdn6JMMQvRXHJLoHk0DE",
           "short_id": "d073dd2e8fded097"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -1611,6 +1671,10 @@
           "enabled": true,
           "public_key": "Hg_ivwbClYmR-SEHdoGgq4yEk6ltbjS5c4yiQRa4_28",
           "short_id": "52c723e0fad49689"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -1628,6 +1692,10 @@
           "enabled": true,
           "public_key": "3LbVuwKpQv55GngyRhvGl9KyAHIDAgvJx_VRM5mUD2Q",
           "short_id": "6bdc8320"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
         }
       }
     },
@@ -1694,6 +1762,10 @@
           "enabled": true,
           "public_key": "pkXw-bIo_cCG58wzJX_U2IDxnLnrevJk3Zdo4ft2eTE",
           "short_id": "b25fad35f7a026d8"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -1967,6 +2039,10 @@
           "enabled": true,
           "public_key": "yPYdZ8v0Sq9aIWHXPQHzmYPLCCJEc4AHFC5FJrNzKSw",
           "short_id": "3893b2c91ed5b2e3"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
@@ -2216,6 +2292,10 @@
           "enabled": true,
           "public_key": "9wwyOpRPvpdPCyzLiV_6HQNG8gJdpFkrw0oyS0FcCww",
           "short_id": "56cf3d9448b626bf"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
         }
       }
     },
@@ -2629,6 +2709,10 @@
           "enabled": true,
           "public_key": "Y1ZoQxT8m5qWwj3ed9S6D98XO1Zs5f3RFqFa_StSeFg",
           "short_id": "bd2ca7f06ad0298d"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "firefox"
         }
       }
     },
@@ -2647,6 +2731,10 @@
           "enabled": true,
           "public_key": "DCbnS4mIPc1W2-wI0MGHhykwzf2nVuZvBadErSE6MxU",
           "short_id": "a1b2c3d4"
+        },
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
         }
       }
     },
