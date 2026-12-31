@@ -1,8 +1,8 @@
 
 import base64
 import json
+import re
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
 CHANNEL = "@vpnclientpro3"
@@ -62,6 +62,7 @@ def parse_link(line):
                     "type": "ws",
                     "path": data.get("path") or "/"
                 }
+
                 if data.get("host"):
                     node["transport"]["headers"] = {
                         "Host": data["host"]
@@ -88,6 +89,7 @@ def parse_link(line):
         # VLESS
         if scheme == "vless":
             uuid = urllib.parse.unquote(parsed.username or "")
+
             if not uuid:
                 return None
 
@@ -100,6 +102,7 @@ def parse_link(line):
             }
 
             flow = query.get("flow", [""])[0]
+
             if flow:
                 node["flow"] = flow
 
@@ -126,6 +129,11 @@ def parse_link(line):
                         "short_id": short_id
                     }
 
+                    tls["utls"] = {
+                        "enabled": True,
+                        "fingerprint": query.get("fp", ["chrome"])[0] or "chrome"
+                    }
+
                 node["tls"] = tls
 
             if network == "ws":
@@ -133,9 +141,14 @@ def parse_link(line):
                     "type": "ws",
                     "path": query.get("path", ["/"])[0]
                 }
+
                 host = query.get("host", [""])[0]
+
                 if host:
-                    transport["headers"] = {"Host": host}
+                    transport["headers"] = {
+                        "Host": host
+                    }
+
                 node["transport"] = transport
 
             elif network == "grpc":
@@ -149,6 +162,7 @@ def parse_link(line):
         # TROJAN
         if scheme == "trojan":
             password = urllib.parse.unquote(parsed.username or "")
+
             if not password:
                 return None
 
@@ -192,6 +206,7 @@ def parse_link(line):
                 return None
 
             method, password = userinfo.split(":", 1)
+
             endpoint = urllib.parse.urlsplit("//" + address)
 
             if not endpoint.hostname or not endpoint.port:
@@ -209,6 +224,7 @@ def parse_link(line):
         # HYSTERIA2
         if scheme in ("hysteria2", "hy2"):
             password = urllib.parse.unquote(parsed.username or "")
+
             if not password:
                 return None
 
@@ -234,52 +250,40 @@ def parse_link(line):
 def collect_configs():
     nodes = []
 
-    for source in SOURCES:
-        print("Reading source:", source)
-
-        try:
-            request = urllib.request.Request(
-                source,
-                headers={"User-Agent": "VPNCLIENTPRO3"}
-            )
-
-            with urllib.request.urlopen(request, timeout=40) as response:
-                content = response.read().decode(
-                    "utf-8", errors="ignore"
-                )
-
-            for line in content.splitlines():
-                node = parse_link(line)
-                if node:
-                    nodes.append(node)
-
-        except Exception as error:
-            print("Source error:", error)
-
     manual = Path(MANUAL_FILE)
 
     if not manual.exists():
         raise FileNotFoundError(
-            "manual.txt not found. Create manual.txt in repository root."
+            "manual.txt not found in repository root."
         )
 
     print("Reading manual.txt")
 
-    for line in manual.read_text(
+    lines = manual.read_text(
         encoding="utf-8"
-    ).splitlines():
+    ).splitlines()
+
+    for line_number, line in enumerate(lines, start=1):
         node = parse_link(line)
+
         if node:
             nodes.append(node)
+        elif line.strip() and not line.strip().startswith("#"):
+            print("Skipped invalid line:", line_number)
 
+    # Remove identical configurations
     unique = {}
+
     for node in nodes:
         key = json.dumps(
-            node, sort_keys=True, ensure_ascii=False
+            node,
+            sort_keys=True,
+            ensure_ascii=False
         )
         unique[key] = node
 
-    print("Valid configs:", len(unique))
+    print("Valid unique configs:", len(unique))
+
     return list(unique.values())
 
 
@@ -289,12 +293,15 @@ def make_unique_tags(nodes):
     result = []
 
     for node in nodes:
-        original = str(node.get("tag") or CHANNEL).strip()
+        original = str(
+            node.get("tag") or CHANNEL
+        ).strip()
 
         # Remove only a previous generated duplicate suffix
-        import re
         original = re.sub(
-            r" \(\d+\)$", "", original
+            r" \(\d+\)$",
+            "",
+            original
         ).strip()
 
         count = counts.get(original, 0) + 1
@@ -319,14 +326,21 @@ def main():
     nodes = make_unique_tags(nodes)
 
     outbounds = nodes + [
-        {"type": "direct", "tag": "direct"},
-        {"type": "block", "tag": "block"}
+        {
+            "type": "direct",
+            "tag": "direct"
+        },
+        {
+            "type": "block",
+            "tag": "block"
+        }
     ]
 
     config = {
         "log": {
             "level": "warn"
         },
+
         "dns": {
             "servers": [
                 {
@@ -337,6 +351,7 @@ def main():
             ],
             "final": "dns-remote"
         },
+
         "inbounds": [
             {
                 "type": "tun",
@@ -351,7 +366,9 @@ def main():
                 "stack": "mixed"
             }
         ],
+
         "outbounds": outbounds,
+
         "route": {
             "final": nodes[0]["tag"] if nodes else "direct",
             "auto_detect_interface": True
@@ -359,7 +376,11 @@ def main():
     }
 
     Path(OUTPUT).write_text(
-        json.dumps(config, ensure_ascii=False, indent=2),
+        json.dumps(
+            config,
+            ensure_ascii=False,
+            indent=2
+        ),
         encoding="utf-8"
     )
 
