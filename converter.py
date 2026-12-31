@@ -9,8 +9,7 @@ CHANNEL = "@vpnclientpro3"
 MANUAL_FILE = "manual.txt"
 OUTPUT = "singbox.json"
 
-SOURCES = []
-
+TEST_URL = "http://www.gstatic.com/generate_204"
 
 def decode_base64(value):
     try:
@@ -20,25 +19,19 @@ def decode_base64(value):
     except Exception:
         return ""
 
-
 def get_tag(value):
     return urllib.parse.unquote(value or "").strip() or CHANNEL
 
-
 def parse_link(line):
     line = line.strip()
-
     if not line or line.startswith("#"):
         return None
 
     try:
         scheme = line.split("://", 1)[0].lower()
 
-        # VMESS
         if scheme == "vmess":
-            raw = decode_base64(line.split("://", 1)[1])
-            data = json.loads(raw)
-
+            data = json.loads(decode_base64(line.split("://", 1)[1]))
             node = {
                 "type": "vmess",
                 "tag": get_tag(data.get("ps")),
@@ -62,7 +55,6 @@ def parse_link(line):
                     "type": "ws",
                     "path": data.get("path") or "/"
                 }
-
                 if data.get("host"):
                     node["transport"]["headers"] = {
                         "Host": data["host"]
@@ -78,7 +70,6 @@ def parse_link(line):
 
         parsed = urllib.parse.urlsplit(line)
         query = urllib.parse.parse_qs(parsed.query)
-
         server = parsed.hostname
         port = parsed.port
         tag = get_tag(parsed.fragment)
@@ -86,10 +77,8 @@ def parse_link(line):
         if not server or not port:
             return None
 
-        # VLESS
         if scheme == "vless":
             uuid = urllib.parse.unquote(parsed.username or "")
-
             if not uuid:
                 return None
 
@@ -102,7 +91,6 @@ def parse_link(line):
             }
 
             flow = query.get("flow", [""])[0]
-
             if flow:
                 node["flow"] = flow
 
@@ -118,17 +106,14 @@ def parse_link(line):
 
                 if security == "reality":
                     public_key = query.get("pbk", [""])[0]
-                    short_id = query.get("sid", [""])[0]
-
                     if not public_key:
                         return None
 
                     tls["reality"] = {
                         "enabled": True,
                         "public_key": public_key,
-                        "short_id": short_id
+                        "short_id": query.get("sid", [""])[0]
                     }
-
                     tls["utls"] = {
                         "enabled": True,
                         "fingerprint": query.get("fp", ["chrome"])[0] or "chrome"
@@ -141,14 +126,9 @@ def parse_link(line):
                     "type": "ws",
                     "path": query.get("path", ["/"])[0]
                 }
-
                 host = query.get("host", [""])[0]
-
                 if host:
-                    transport["headers"] = {
-                        "Host": host
-                    }
-
+                    transport["headers"] = {"Host": host}
                 node["transport"] = transport
 
             elif network == "grpc":
@@ -159,10 +139,8 @@ def parse_link(line):
 
             return node
 
-        # TROJAN
         if scheme == "trojan":
             password = urllib.parse.unquote(parsed.username or "")
-
             if not password:
                 return None
 
@@ -184,29 +162,22 @@ def parse_link(line):
                     "type": "ws",
                     "path": query.get("path", ["/"])[0]
                 }
-
             return node
 
-        # SHADOWSOCKS
         if scheme in ("ss", "shadowsocks"):
             raw = line.split("://", 1)[1].split("#")[0].split("?")[0]
-
             if "@" not in raw:
                 raw = decode_base64(raw)
-
             if "@" not in raw:
                 return None
 
             userinfo, address = raw.rsplit("@", 1)
-
             if ":" not in userinfo:
                 userinfo = decode_base64(userinfo)
-
             if ":" not in userinfo:
                 return None
 
             method, password = userinfo.split(":", 1)
-
             endpoint = urllib.parse.urlsplit("//" + address)
 
             if not endpoint.hostname or not endpoint.port:
@@ -221,14 +192,12 @@ def parse_link(line):
                 "password": password
             }
 
-        # HYSTERIA2
         if scheme in ("hysteria2", "hy2"):
             password = urllib.parse.unquote(parsed.username or "")
-
             if not password:
                 return None
 
-            return {
+            node = {
                 "type": "hysteria2",
                 "tag": tag,
                 "server": server,
@@ -241,91 +210,85 @@ def parse_link(line):
                 }
             }
 
+            obfs_type = query.get("obfs", [""])[0]
+            obfs_password = query.get("obfs-password", [""])[0]
+            if obfs_type and obfs_password:
+                node["obfs"] = {
+                    "type": obfs_type,
+                    "password": obfs_password
+                }
+
+            return node
+
     except Exception as error:
-        print("Invalid config:", str(error))
+        print("Invalid config:", error)
 
     return None
 
-
 def collect_configs():
-    nodes = []
-
     manual = Path(MANUAL_FILE)
 
     if not manual.exists():
-        raise FileNotFoundError(
-            "manual.txt not found in repository root."
-        )
+        raise FileNotFoundError("manual.txt not found")
 
-    print("Reading manual.txt")
-
-    lines = manual.read_text(
-        encoding="utf-8"
-    ).splitlines()
-
-    for line_number, line in enumerate(lines, start=1):
+    nodes = []
+    for number, line in enumerate(
+        manual.read_text(encoding="utf-8-sig").splitlines(), 1
+    ):
         node = parse_link(line)
-
         if node:
             nodes.append(node)
         elif line.strip() and not line.strip().startswith("#"):
-            print("Skipped invalid line:", line_number)
+            print("Skipped line:", number)
 
-    # Remove identical configurations
     unique = {}
-
     for node in nodes:
-        key = json.dumps(
-            node,
-            sort_keys=True,
-            ensure_ascii=False
-        )
+        key = json.dumps(node, sort_keys=True, ensure_ascii=False)
         unique[key] = node
-
-    print("Valid unique configs:", len(unique))
 
     return list(unique.values())
 
-
 def make_unique_tags(nodes):
-    used = {"direct", "block", "dns-remote"}
+    used = {"direct", "block", "auto", "proxy"}
     counts = {}
-    result = []
-
     for node in nodes:
-        original = str(
-            node.get("tag") or CHANNEL
-        ).strip()
-
-        # Remove only a previous generated duplicate suffix
-        original = re.sub(
-            r" \(\d+\)$",
-            "",
-            original
-        ).strip()
+        original = node["tag"].strip() or CHANNEL
+        original = re.sub(r" \(\d+\)$", "", original).strip()
 
         count = counts.get(original, 0) + 1
-        counts[original] = count
-
         tag = original if count == 1 else f"{original} ({count})"
 
         while tag in used:
             count += 1
-            counts[original] = count
             tag = f"{original} ({count})"
 
-        node["tag"] = tag
+        counts[original] = count
         used.add(tag)
-        result.append(node)
+        node["tag"] = tag
 
-    return result
+    return nodes
 
+def build_config(nodes):
+    if not nodes:
+        raise RuntimeError("No valid configs found; old output preserved.")
 
-def main():
-    nodes = collect_configs()
-    nodes = make_unique_tags(nodes)
+    tags = [node["tag"] for node in nodes]
 
-    outbounds = nodes + [
+    outbounds = [
+        {
+            "type": "selector",
+            "tag": "proxy",
+            "outbounds": ["auto", "direct"] + tags,
+            "default": "auto"
+        },
+        {
+            "type": "urltest",
+            "tag": "auto",
+            "outbounds": tags,
+            "url": TEST_URL,
+            "interval": "10m",
+            "tolerance": 50
+        },
         {
             "type": "direct",
             "tag": "direct"
@@ -334,24 +297,35 @@ def main():
             "type": "block",
             "tag": "block"
         }
-    ]
+    ] + nodes
 
-    config = {
+    return {
         "log": {
             "level": "warn"
         },
-
         "dns": {
             "servers": [
                 {
                     "type": "https",
-                    "tag": "dns-remote",
-                    "server": "1.1.1.1"
+                    "tag": "proxy-dns",
+                    "server": "1.1.1.1",
+                    "detour": "proxy"
+                },
+                {
+                    "type": "local",
+                    "tag": "direct-dns"
                 }
             ],
-            "final": "dns-remote"
+            "rules": [
+                {
+                    "action": "route",
+                    "rule_set": ["geosite-ir"],
+                    "server": "direct-dns"
+                }
+            ],
+            "final": "proxy-dns",
+            "strategy": "prefer_ipv4"
         },
-
         "inbounds": [
             {
                 "type": "tun",
@@ -362,34 +336,43 @@ def main():
                     "fdfe:dcba:9876::1/126"
                 ],
                 "auto_route": True,
-                "strict_route": True,
+                "strict_route": False,
                 "stack": "mixed"
+            },
+            {
+                "type": "mixed",
+                "tag": "mixed-in",
+                "listen": "127.0.0.1",
+                "listen_port": 2080
             }
         ],
-
         "outbounds": outbounds,
-
         "route": {
-            "final": nodes[0]["tag"] if nodes else "direct",
+            "final": "proxy",
             "auto_detect_interface": True
         }
     }
 
-    Path(OUTPUT).write_text(
-        json.dumps(
-            config,
-            ensure_ascii=False,
-            indent=2
-        ),
+def main():
+    nodes = make_unique_tags(collect_configs())
+    config = build_config(nodes)
+
+    output = Path(OUTPUT)
+    temp = output.with_suffix(".json.tmp")
+
+    temp.write_text(
+        json.dumps(config, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
 
+    json.loads(temp.read_text(encoding="utf-8"))
+    temp.replace(output)
+
     print("=" * 40)
-    print("VPNCLIENTPRO3 SING-BOX")
+    print("VPNCLIENTPRO3 SING-BOX ADVANCED")
     print("Total configs:", len(nodes))
     print("Output:", OUTPUT)
     print("=" * 40)
-
 
 if __name__ == "__main__":
     main()
