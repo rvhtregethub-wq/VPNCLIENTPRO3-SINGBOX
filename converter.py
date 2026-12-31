@@ -1,21 +1,24 @@
 
 def make_unique_tags(nodes):
-    import re
-
     result = []
+    used = set()
 
     for index, node in enumerate(nodes, start=1):
-        original = node.get("tag", "")
+        original = str(node.get("tag") or CHANNEL).strip()
 
-        # Extract country flag
-        flags = re.findall(
-            r'[\U0001F1E6-\U0001F1FF]{2}',
-            original
-        )
+        # Remove old automatic numbering
+        import re
+        original = re.sub(r"\s+\d{3,}$", "", original).strip()
 
-        flag = flags[-1] if flags else ""
+        # Keep the manually entered name and add a unique number
+        tag = f"{original} {index:03d}"
 
-        node["tag"] = f"@vpnclientpro3 {flag} {index:03d}".strip()
+        while tag in used:
+            index += 1
+            tag = f"{original} {index:03d}"
+
+        node["tag"] = tag
+        used.add(tag)
         result.append(node)
 
     return result
