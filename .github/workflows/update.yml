@@ -1,14 +1,22 @@
 
 name: VPNCLIENTPRO3 Sing-box Manual Update
 
-"on":
+on:
   workflow_dispatch:
   push:
     branches:
       - main
+    paths:
+      - 'manual.txt'
+      - 'converter.py'
+      - '.github/workflows/update.yml'
 
 permissions:
   contents: write
+
+concurrency:
+  group: singbox-update
+  cancel-in-progress: true
 
 jobs:
   convert:
@@ -23,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Convert subscriptions
+      - name: Convert configurations
         run: python converter.py
 
       - name: Validate JSON
