@@ -11,6 +11,7 @@ OUTPUT = "singbox.json"
 
 TEST_URL = "http://www.gstatic.com/generate_204"
 
+
 def decode_base64(value):
     try:
         value = value.strip()
@@ -19,11 +20,14 @@ def decode_base64(value):
     except Exception:
         return ""
 
+
 def get_tag(value):
     return urllib.parse.unquote(value or "").strip() or CHANNEL
 
+
 def parse_link(line):
     line = line.strip()
+
     if not line or line.startswith("#"):
         return None
 
@@ -32,6 +36,7 @@ def parse_link(line):
 
         if scheme == "vmess":
             data = json.loads(decode_base64(line.split("://", 1)[1]))
+
             node = {
                 "type": "vmess",
                 "tag": get_tag(data.get("ps")),
@@ -55,6 +60,7 @@ def parse_link(line):
                     "type": "ws",
                     "path": data.get("path") or "/"
                 }
+
                 if data.get("host"):
                     node["transport"]["headers"] = {
                         "Host": data["host"]
@@ -70,6 +76,7 @@ def parse_link(line):
 
         parsed = urllib.parse.urlsplit(line)
         query = urllib.parse.parse_qs(parsed.query)
+
         server = parsed.hostname
         port = parsed.port
         tag = get_tag(parsed.fragment)
@@ -79,6 +86,7 @@ def parse_link(line):
 
         if scheme == "vless":
             uuid = urllib.parse.unquote(parsed.username or "")
+
             if not uuid:
                 return None
 
@@ -106,6 +114,7 @@ def parse_link(line):
 
                 if security == "reality":
                     public_key = query.get("pbk", [""])[0]
+
                     if not public_key:
                         return None
 
@@ -114,6 +123,7 @@ def parse_link(line):
                         "public_key": public_key,
                         "short_id": query.get("sid", [""])[0]
                     }
+
                     tls["utls"] = {
                         "enabled": True,
                         "fingerprint": query.get("fp", ["chrome"])[0] or "chrome"
@@ -126,9 +136,12 @@ def parse_link(line):
                     "type": "ws",
                     "path": query.get("path", ["/"])[0]
                 }
+
                 host = query.get("host", [""])[0]
+
                 if host:
                     transport["headers"] = {"Host": host}
+
                 node["transport"] = transport
 
             elif network == "grpc":
@@ -141,6 +154,7 @@ def parse_link(line):
 
         if scheme == "trojan":
             password = urllib.parse.unquote(parsed.username or "")
+
             if not password:
                 return None
 
@@ -162,18 +176,23 @@ def parse_link(line):
                     "type": "ws",
                     "path": query.get("path", ["/"])[0]
                 }
+
             return node
 
         if scheme in ("ss", "shadowsocks"):
             raw = line.split("://", 1)[1].split("#")[0].split("?")[0]
+
             if "@" not in raw:
                 raw = decode_base64(raw)
+
             if "@" not in raw:
                 return None
 
             userinfo, address = raw.rsplit("@", 1)
+
             if ":" not in userinfo:
                 userinfo = decode_base64(userinfo)
+
             if ":" not in userinfo:
                 return None
 
@@ -194,6 +213,7 @@ def parse_link(line):
 
         if scheme in ("hysteria2", "hy2"):
             password = urllib.parse.unquote(parsed.username or "")
+
             if not password:
                 return None
 
@@ -212,6 +232,7 @@ def parse_link(line):
 
             obfs_type = query.get("obfs", [""])[0]
             obfs_password = query.get("obfs-password", [""])[0]
+
             if obfs_type and obfs_password:
                 node["obfs"] = {
                     "type": obfs_type,
@@ -225,6 +246,7 @@ def parse_link(line):
 
     return None
 
+
 def collect_configs():
     manual = Path(MANUAL_FILE)
 
@@ -232,25 +254,30 @@ def collect_configs():
         raise FileNotFoundError("manual.txt not found")
 
     nodes = []
+
     for number, line in enumerate(
         manual.read_text(encoding="utf-8-sig").splitlines(), 1
     ):
         node = parse_link(line)
+
         if node:
             nodes.append(node)
         elif line.strip() and not line.strip().startswith("#"):
             print("Skipped line:", number)
 
     unique = {}
+
     for node in nodes:
         key = json.dumps(node, sort_keys=True, ensure_ascii=False)
         unique[key] = node
 
     return list(unique.values())
 
+
 def make_unique_tags(nodes):
     used = {"direct", "block", "auto", "proxy"}
     counts = {}
+
     for node in nodes:
         original = node["tag"].strip() or CHANNEL
         original = re.sub(r" \(\d+\)$", "", original).strip()
@@ -268,9 +295,12 @@ def make_unique_tags(nodes):
 
     return nodes
 
+
 def build_config(nodes):
     if not nodes:
-        raise RuntimeError("No valid configs found; old output preserved.")
+        raise RuntimeError(
+            "No valid configs found; old output preserved."
+        )
 
     tags = [node["tag"] for node in nodes]
 
@@ -303,6 +333,7 @@ def build_config(nodes):
         "log": {
             "level": "warn"
         },
+
         "dns": {
             "servers": [
                 {
@@ -316,16 +347,10 @@ def build_config(nodes):
                     "tag": "direct-dns"
                 }
             ],
-            "rules": [
-                {
-                    "action": "route",
-                    "rule_set": ["geosite-ir"],
-                    "server": "direct-dns"
-                }
-            ],
             "final": "proxy-dns",
             "strategy": "prefer_ipv4"
         },
+
         "inbounds": [
             {
                 "type": "tun",
@@ -346,12 +371,15 @@ def build_config(nodes):
                 "listen_port": 2080
             }
         ],
+
         "outbounds": outbounds,
+
         "route": {
             "final": "proxy",
             "auto_detect_interface": True
         }
     }
+
 
 def main():
     nodes = make_unique_tags(collect_configs())
@@ -369,10 +397,11 @@ def main():
     temp.replace(output)
 
     print("=" * 40)
-    print("VPNCLIENTPRO3 SING-BOX ADVANCED")
+    print("VPNCLIENTPRO3 SING-BOX")
     print("Total configs:", len(nodes))
     print("Output:", OUTPUT)
     print("=" * 40)
+
 
 if __name__ == "__main__":
     main()
