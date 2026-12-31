@@ -1,21 +1,21 @@
-
 def make_unique_tags(nodes):
+    import re
+
     result = []
     used = set()
 
-    for index, node in enumerate(nodes, start=1):
+    for node in nodes:
         original = str(node.get("tag") or CHANNEL).strip()
 
-        # Remove old automatic numbering
-        import re
-        original = re.sub(r"\s+\d{3,}$", "", original).strip()
+        # Remove previous generated suffix
+        original = re.sub(r" \(\d+\)$", "", original).strip()
 
-        # Keep the manually entered name and add a unique number
-        tag = f"{original} {index:03d}"
+        tag = original
+        number = 2
 
         while tag in used:
-            index += 1
-            tag = f"{original} {index:03d}"
+            tag = f"{original} ({number})"
+            number += 1
 
         node["tag"] = tag
         used.add(tag)
